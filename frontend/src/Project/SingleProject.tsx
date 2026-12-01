@@ -32,7 +32,7 @@ const [loading, setLoading] = useState<boolean>(true);
             }else if(user?.role === "client"){
 
                 // client gets only their projects
-                data = await getProject(user.id);
+                data = [await getProject(user.id)];
 
             }
 

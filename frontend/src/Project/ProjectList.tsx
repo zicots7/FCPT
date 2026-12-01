@@ -39,7 +39,7 @@ export default function ProjectList() {
           </tr>
         </thead>
             <SingleProject reload={reload}
-            user={user}/>
+            user={user||undefined}/>
     </table>
     </div>
   </div>
