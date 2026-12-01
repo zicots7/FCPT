@@ -21,7 +21,7 @@ export default function EditProject({id, project,onSuccess,className}:Props) {
               deadline: project.deadline,
               Status:project.Status,
               totalValue:project.totalValue,
-              client: project.client,
+       
               clientId:project.clientId  
               }
   
