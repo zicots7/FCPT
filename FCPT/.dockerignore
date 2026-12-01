@@ -1,0 +1,6 @@
+.env
+.gitignore
+.gitattributes
+HELP.md
+target/
+.idea/
