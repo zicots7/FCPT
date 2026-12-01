@@ -1,0 +1,27 @@
+services:
+  backend:
+    build: ./FCPT
+    env_file:
+      - .env
+    environment:
+      POSTGRES_URL: ${POSTGRES_URL}
+      PDF_SERVICE_PORT: ${PDF_SERVICE_PORT}
+      PG_USERNAME: ${PG_USERNAME}
+      PG_PASS: ${PG_PASS}
+      MONGO_URI: ${MONGO_URI}
+      MONGO_DB_NAME: ${MONGO_DB_NAME}
+      PDF_SERVICE: ${PDF_SERVICE}
+      JWTSECRET_KEY: ${JWTSECRET_KEY}
+      REDIS_HOST: ${REDIS_HOST}
+      REDIS_PORT: ${REDIS_PORT}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
