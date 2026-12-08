@@ -3,7 +3,7 @@
 
 
 
-**Freelance CLients And Payments Tracker** is a powerful, self-hosted web application designed for freelancers to effortlessly track their active projects, manage client details, and monitor payments. Say goodbye to messy spreadsheets and generate invoices with just a click.
+**Freelance CLients And Payments Tracker[FCPT]** is a powerful, self-hosted web application designed for freelancers to effortlessly track their active projects, manage client details, and monitor payments. Say goodbye to messy spreadsheets and generate invoices with just a click.
 
 
 [ Live Demo Link] | [ Bug Report] | [ Feature Request]
@@ -17,6 +17,7 @@
 - **Role-Based Access Control (RBAC):** Distinct functionalities for Admins and CLients using a custom `Users` model with Spring Security.
 - **Project Management:** Track ongoing gigs, deadlines, and project statuses (Not Started, Pending, Completed).
 - **Payment & Milestone:** Monitor pending, completed, and overdue payments with automated color coding, add milestone for payments.
+- **Resolvey:** Advance LLM chatbot for solving very critical problems like Client Dispute, Milestone Risk Analyzer, Freelance Proposal generator,using google Gemini API.
 - **Client CRM:** Keep all client contact information and project history in one centralized hub.
 - **Dockerized Setup:** Spin up the entire environment locally with a single command with docker-compose file(coming soon).
 - **Spring Boot Microservice:** To keep the extremely effecient and scalable in production environment, used for invoice pdf generation. 
@@ -36,7 +37,7 @@
 - [Spring-Boot] - Robust REST API handling business logic with Java Spring Boot for both Microservice based invoice generation and core app.
 - [Spring-Security] - For secure  role based access controll and authentication.
 - [JWT] - for as secutiry provider for stateless authentication.
-
+- [Google-Gemini-API]- used google gemini api for resolvey chatbot.
 
 **Database & DevOps:**
 - [PostgreSQL] - Relational data storage for clients,payments,project details, milestone.
@@ -64,7 +65,8 @@
 | ![Project Details](./screenshots/) | ![Invoice Screenshot](./screenshots/) |
  **PowerBi Dadhboard** |**Kubernetes Terminal** |
 ![Dashboard Screenshot](./screenshots/) |  ![Kubernetes Terminal Screenshot](./screenshots/) |
-
+ **Resolvey Chatbot** |
+![Reslovey Screenshot](./screenshots/) |
 
 ---
 
@@ -97,7 +99,7 @@ Follow these steps to get the project running locally on your machine.
 ### Installation using Maven for Java Spring Boot and  Node.js NPM for React with TypeScript 
 
 ```bash
-- Ensure both JDK 17+ and Node.js LTS are installed, along with an IDE like IntelliJ IDEA or VS Code.
+- Ensure both JDK 21+ and Node.js LTS are installed, along with an IDE like IntelliJ IDEA or VS Code.
 - Navigate to the Spring Boot backend directory and ensure all Maven dependencies are resolved.
 - Configure a .env file or application.properties in the backend to manage database credentials and environment-specific secrets.
 - Start the Spring Boot backend using the command [ mvn spring-boot:run ]
@@ -110,13 +112,13 @@ Follow these steps to get the project running locally on your machine.
 ##  API Documentation
 
 
-* **Spring Boot core app API Docs:** `http://localhost:8080/api/docs`(coming soon)
+* **Spring Boot core app API Docs:** `http://localhost:8080/api/docs`(local)
 
+* **Spring Boot Invoice Service API Docs:** `http://localhost:8082/api/docs`(local)
 
-* **Spring Boot Invoice Service API Docs:** `http://localhost:8080/api/docs`(coming soon)
+* **Spring Boot Resolvey Service API Docs:** `http://localhost:8080/api/docs`(local)
 
-
-* **React with TypeScript frontend API Docs:** `http://localhost:8000/api/docs/`(coming soon)
+* **React with TypeScript frontend API Docs:** `http://localhost:8000/api/docs/`(local)
 
 
 
