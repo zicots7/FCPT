@@ -1,7 +1,7 @@
 package com.Resolvey.Controller;
+import com.Resolvey.Service.ProposalService;
 import com.freelancerSmartProposal.SmartProposal.ProposalRequestDto;
 import com.freelancerSmartProposal.SmartProposal.ProposalResponseDto;
-import com.freelancerSmartProposal.SmartProposal.ProposalService.ProposalService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
