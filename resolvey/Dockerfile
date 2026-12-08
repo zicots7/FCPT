@@ -1,19 +1,23 @@
 FROM maven:3-eclipse-temurin-21-alpine AS build
 
-WORKDIR /home/app/MileStoneRiskPredictor
+WORKDIR /home/app/Resolvey
 
-COPY . .
+COPY pom.xml .
 
-RUN mvn clean package -DskipTests
+RUN mvn dependency:go-offline -B
+
+COPY src ./src
+
+RUN mvn clean package -DskipTests -B
 
 FROM eclipse-temurin:21-jre-alpine AS deploy
 
-WORKDIR /home/app/MileStoneRiskPredictor/build
+WORKDIR /home/app/Resolvey/build
 
-COPY --from=build /home/app/MileStoneRiskPredictor/target/*.jar MileStoneRiskPredictor.jar
+COPY --from=build /home/app/Resolvey/target/*.jar Resolvey.jar
 
 
 EXPOSE 8082
 
 
-CMD ["java","-jar","MileStoneRiskPredictor.jar"]
+CMD ["java","-jar","Resolvey.jar"]
