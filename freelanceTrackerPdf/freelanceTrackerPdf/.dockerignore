@@ -1,6 +1,7 @@
-.git
-.gitignore
-__pycache__
-*.pyc
-screenhots/
 .env
+.gitignore
+.gitattributes
+HELP.md
+target/
+.idea/
+.git

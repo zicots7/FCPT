@@ -2,11 +2,16 @@ FROM maven:3-eclipse-temurin-25-alpine AS build
 
 WORKDIR /home/app/freelanceTrackerPdf
 
-COPY . .
+COPY pom.xml .
 
-RUN mvn clean package -DskipTests
+RUN mvn dependency:go-offline -B
 
-FROM eclipse-temurin:25-jre-alpine AS deploy
+COPY src ./src
+
+RUN mvn clean package -DskipTests -B
+
+FROM eclipse-temurin:21-jre-alpine AS deploy
+
 
 WORKDIR /home/app/freelanceTrackerPdf/build
 
