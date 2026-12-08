@@ -14,13 +14,13 @@
 
 
 ##  Key Features
-- **Role-Based Access Control (RBAC):** Distinct functionalities for Admins and CLients using a custom `Users` model with Spring Security.
+- **Role-Based Access Control (RBAC):** Distinct functionalities for `Admins and CLients` using a custom `Users` model with Spring Security.
 - **Project Management:** Track ongoing gigs, deadlines, and project statuses (Not Started, Pending, Completed).
 - **Payment & Milestone:** Monitor pending, completed, and overdue payments with automated color coding, add milestone for payments.
 - **Resolvey:** `Advance LLM chatbot` for solving very critical problems like `Client Dispute`, `Milestone Risk Analyzer`, `Freelance Proposal generator`,using google Gemini API.
 - **Client CRM:** Keep all client contact information and `project history` in one centralized hub.
 - **Dockerized Setup:** Spin up the entire environment locally with a single command with docker-compose file.
-- **Spring Boot Microservice:** To keep the extremely effecient and scalable in production environment, used for invoice pdf generation and Resolvey LLM chatbot. 
+- **Spring Boot Microservice:** To keep the extremely effecient and scalable in production environment, used for invoice pdf generation and Resolvey LLM chatbot.
 
 ---
 
