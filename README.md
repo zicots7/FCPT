@@ -17,10 +17,10 @@
 - **Role-Based Access Control (RBAC):** Distinct functionalities for Admins and CLients using a custom `Users` model with Spring Security.
 - **Project Management:** Track ongoing gigs, deadlines, and project statuses (Not Started, Pending, Completed).
 - **Payment & Milestone:** Monitor pending, completed, and overdue payments with automated color coding, add milestone for payments.
-- **Resolvey:** Advance LLM chatbot for solving very critical problems like Client Dispute, Milestone Risk Analyzer, Freelance Proposal generator,using google Gemini API.
-- **Client CRM:** Keep all client contact information and project history in one centralized hub.
-- **Dockerized Setup:** Spin up the entire environment locally with a single command with docker-compose file(coming soon).
-- **Spring Boot Microservice:** To keep the extremely effecient and scalable in production environment, used for invoice pdf generation. 
+- **Resolvey:** `Advance LLM chatbot` for solving very critical problems like `Client Dispute`, `Milestone Risk Analyzer`, `Freelance Proposal generator`,using google Gemini API.
+- **Client CRM:** Keep all client contact information and `project history` in one centralized hub.
+- **Dockerized Setup:** Spin up the entire environment locally with a single command with docker-compose file.
+- **Spring Boot Microservice:** To keep the extremely effecient and scalable in production environment, used for invoice pdf generation and Resolvey LLM chatbot. 
 
 ---
 
@@ -34,7 +34,7 @@
 
 
 **Backend:**
-- [Spring-Boot] - Robust REST API handling business logic with Java Spring Boot for both Microservice based invoice generation and core app.
+- [Spring-Boot] - Robust REST API handling business logic with Java Spring Boot for both Microservice based invoice generation, Resolvey LLM chatbot and FCPT core app.
 - [Spring-Security] - For secure  role based access controll and authentication.
 - [JWT] - for as secutiry provider for stateless authentication.
 - [Google-Gemini-API]- used google gemini api for resolvey chatbot.
