@@ -217,4 +217,42 @@ export interface GeneralNoteDetails {
  type Priority= "Low"|"Medium"|"High";
 
 
-                                  
+export type ServiceMode = 'DISPUTE_RESOLVE' | 'MILESTONE_RISK' | 'PROPOSAL_GEN';
+
+
+export interface DisputeResolveRequest {
+  projectDetails: string;
+  agreedAmount: string;
+  clientDispute: string;
+  deliverables: string;
+}
+
+
+export interface MilestoneRiskPredict {
+  riskScore: number;             
+  riskLevel: string;              
+  primaryRiskFactors: string[];   
+  recommendation: string;        
+  escalationAdvice: string;       
+}
+
+export interface ProposalGeneration {
+  proposalTitle: string;               
+  executiveSummary: string;         
+  scopeOfWork: string[];              
+  timeline: Record<string, string>;    
+  estimatedCost: string;              
+  deliverables: string[];        
+  termsAndConditions: string;    
+}
+
+export interface ChatMessage {
+  id: string;
+  sender: 'user' | 'bot';
+  mode: ServiceMode;
+  timestamp: string;
+  text?: string;
+  disputePayload?: DisputeResolveRequest;
+  riskPayload?: MilestoneRiskPredict;
+  proposalPayload?: ProposalGeneration;
+}
