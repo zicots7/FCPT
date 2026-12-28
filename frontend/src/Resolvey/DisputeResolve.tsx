@@ -1,19 +1,29 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import type{ DisputeResolveRequest } from '../Types/Types';
 
 interface Props {
   isLoading: boolean;
   onSubmit: (payload: DisputeResolveRequest) => void;
+  initialData?: DisputeResolveRequest | null;
 }
 
-export const DisputeResolveForm: React.FC<Props> = ({ isLoading, onSubmit }) => {
+export const DisputeResolveForm: React.FC<Props> = ({ isLoading, onSubmit,initialData }) => {
   const [form, setForm] = useState<DisputeResolveRequest>({
     projectDetails: '',
     agreedAmount: '',
     clientDispute: '',
     deliverables: '',
   });
-
+useEffect(() => {
+    if (initialData) {
+      setForm({
+        projectDetails: initialData.projectDetails ?? '',
+        agreedAmount: initialData.agreedAmount ?? '',
+        clientDispute: initialData.clientDispute ?? '',
+        deliverables: initialData.deliverables ?? '',
+      });
+    }
+  }, [initialData]);
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     onSubmit({ ...form });
