@@ -1,12 +1,13 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import type{ MilestoneRiskPredict } from '../Types/Types';
 
 interface Props {
   isLoading: boolean;
   onSubmit: (payload: MilestoneRiskPredict) => void;
+  initialData?: MilestoneRiskPredict | null;
 }
 
-export const MilestoneRiskForm: React.FC<Props> = ({ isLoading, onSubmit }) => {
+export const MilestoneRiskForm: React.FC<Props> = ({ isLoading, onSubmit,initialData }) => {
   const [form, setForm] = useState({
     riskScore: 0,
     riskLevel: 'MEDIUM',
@@ -30,6 +31,17 @@ export const MilestoneRiskForm: React.FC<Props> = ({ isLoading, onSubmit }) => {
     onSubmit(payload);
   };
 
+  useEffect(() => {
+    if (initialData) {
+      setForm({
+        riskScore: initialData.riskScore ?? 0,
+        riskLevel: initialData.riskLevel ?? 'MEDIUM',
+        primaryRiskFactors: (initialData.primaryRiskFactors ?? []).join('\n'),
+        recommendation: initialData.recommendation ?? '',
+        escalationAdvice: initialData.escalationAdvice ?? '',
+      });
+    }
+  }, [initialData]);
   return (
     <form onSubmit={handleSubmit}>
       <div className="row g-2">
