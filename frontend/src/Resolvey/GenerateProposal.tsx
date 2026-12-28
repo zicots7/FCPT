@@ -1,11 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { ProposalGeneration } from "../Types/Types";
 
 interface Props {
   isLoading: boolean;
   onSubmit: (payload:ProposalGeneration ) => void;
+  initialData?: ProposalGeneration | null;
 }
-export const ProposalGenForm: React.FC<Props> = ({ isLoading, onSubmit }) => {
+export const ProposalGenForm: React.FC<Props> = ({ isLoading, onSubmit,initialData }) => {
   const [form, setForm] = useState({
     proposalTitle: '',
     executiveSummary: '',
@@ -48,6 +49,23 @@ export const ProposalGenForm: React.FC<Props> = ({ isLoading, onSubmit }) => {
     };
     onSubmit(payload);
   };
+  useEffect(() => {
+    if (initialData) {
+      const timelineText = Object.entries(initialData.timeline ?? {})
+        .map(([phase, detail]) => `${phase}: ${detail}`)
+        .join('\n');
+
+      setForm({
+        proposalTitle: initialData.proposalTitle ?? '',
+        executiveSummary: initialData.executiveSummary ?? '',
+        scopeOfWork: (initialData.scopeOfWork ?? []).join('\n'),
+        timeline: timelineText,
+        estimatedCost: initialData.estimatedCost ?? '',
+        deliverables: (initialData.deliverables ?? []).join('\n'),
+        termsAndConditions: initialData.termsAndConditions ?? '',
+      });
+    }
+  }, [initialData]);
 
   return (
     <form onSubmit={handleSubmit}>
