@@ -217,4 +217,71 @@ export interface GeneralNoteDetails {
  type Priority= "Low"|"Medium"|"High";
 
 
-                                  
+export type ServiceMode = 'DISPUTE_RESOLVE' | 'MILESTONE_RISK' | 'PROPOSAL_GEN';
+
+
+export interface DisputeResolveRequest {
+  projectDetails: string;
+  agreedAmount: number;
+  clientDispute: string;
+  deliverables: string[];
+}
+
+export interface MilestoneRiskRequest {
+  projectId: string;
+  clientPaymentHistory: string;
+  currentMilestoneDeadline: string;
+  completionPercentage: number;
+  daysElapsed: number;
+  totalDays: number;
+  previousMilestoneDelays: number;
+}
+
+export interface ProposalGeneration {
+  projectType: string;
+  clientRequirements: string;
+  techStack: string;
+  freelancerExperience: string;
+}
+export interface MilestoneRiskResponse {
+  riskScore?: number;
+  riskLevel?: string;
+  primaryRiskFactors?: string[];
+  recommendation?: string;
+  escalationAdvice?: string;
+}
+
+export interface ProposalGenerationResponse {
+  proposalTitle?: string;
+  executiveSummary?: string;
+  estimatedCost?: string;
+  scopeOfWork?: string[];
+  timeline?: Record<string, string>;
+  deliverables?: string[];
+  termsAndConditions?: string;
+}
+export interface DisputeResolveResponse {
+  disputeValidity?: number;
+  coreIssue?: string;
+  freelancerLiability?: string;
+  suggestionsResponse?: string;
+  negotiationStrategy?: string;
+  redFlags?: string[];
+  recommendedAction?: string;
+  resolutionAdvice?: string;
+  message?: string;
+}
+
+export interface ChatMessage {
+  id: string;
+  sender: 'user' | 'bot';
+  mode: ServiceMode;
+  timestamp: string;
+  text?: string;
+  disputePayload?: DisputeResolveRequest;
+  riskPayload?: MilestoneRiskRequest;
+  proposalPayload?: ProposalGeneration;
+  disputeResult?: DisputeResolveResponse;
+  riskResult?: MilestoneRiskResponse;
+  proposalResult?: ProposalGenerationResponse | string;
+}
