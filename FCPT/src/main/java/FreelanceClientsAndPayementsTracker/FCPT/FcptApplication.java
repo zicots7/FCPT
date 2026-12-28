@@ -10,11 +10,21 @@ import org.springframework.cloud.openfeign.EnableFeignClients;
 public class FcptApplication {
 
 	public static void main(String[] args) {
-		Dotenv dotenv = Dotenv.load();
+		Dotenv dotenv = Dotenv.configure()
+				.ignoreIfMissing()
+				.ignoreIfMalformed()
+				.load();
 
-		dotenv.entries().forEach(entry ->
-				System.setProperty(entry.getKey(), entry.getValue()));
+		dotenv.entries().forEach(entry -> {
+			String key = entry.getKey();
+			// Prefer real OS/Render environment variables over .env values
+			if (System.getenv(key) == null && System.getProperty(key) == null) {
+				System.setProperty(key, entry.getValue());
+			}
+		});
+
 		SpringApplication.run(FcptApplication.class, args);
 	}
+
 
 }

@@ -15,4 +15,6 @@ COPY --from=build /home/app/FCPT/target/*.jar FCPT.jar
 
 EXPOSE 8080
 
-CMD ["java", "-jar", "FCPT.jar"]
+ENV JAVA_TOOL_OPTIONS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=70.0 -XX:InitialRAMPercentage=40.0 -XX:MaxMetaspaceSize=192m"
+
+CMD ["sh", "-c", "exec java $JAVA_TOOL_OPTIONS -jar FCPT.jar"]
