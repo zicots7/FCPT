@@ -13,6 +13,7 @@ import AddMilestone from '../Milestone/AddMilestone';
 import AddPayment from '../Payment/AddPayment';
 import Invoice from '../Invoice/Invoice';
 import CreateLog from '../Log/CreateLog';
+import ResolveyChatbot from '../Resolvey/Resolvey';
 
 
 
@@ -26,6 +27,7 @@ export default function ProjectsDetails({onSuccess,className,projects}:Props) {
 
   const [open,setOpen] =useState(false);
   const [loading,setLoading]=useState<boolean>(false);
+  const [showChatbot, setShowChatbot] = useState(false);
   const [payments, setPayments] = useState<Payment[]>([]);
   const [milestones, setMilestones] = useState<Milestone[]>([]);
   const [logs, setLogs] = useState<LogsResponseDTO[]>([]);
@@ -278,7 +280,7 @@ export default function ProjectsDetails({onSuccess,className,projects}:Props) {
                     project={projects}
                     onSuccess={onSuccess}
                     />
-
+                    
                     <DeleteProject
                     className="btn btn-sm btn-outline-danger me-1"
                     id={projects.pid}
@@ -297,6 +299,29 @@ export default function ProjectsDetails({onSuccess,className,projects}:Props) {
                     className="btn btn-outline-success"
                     onSuccess={refreshProject}
                     />
+                    <button
+                type="button"
+                className="btn btn-outline-dark"
+                onClick={() => setShowChatbot((prev) => !prev)}
+                >
+                {showChatbot ? "Hide AI Assistant" : "Open AI Assistant"}
+                </button>
+
+                {showChatbot && (
+                <div className="mb-4">
+                    <ResolveyChatbot
+                        onClose={() => setShowChatbot(false)}
+                        projectContext={{
+                        project: projects,
+                        milestones,
+                        payments,
+                        logs,
+                        totalPaid,
+                        totalPending,
+                    }}
+                    />
+                </div>
+                )}
                 </>
                 )}
                 </div>

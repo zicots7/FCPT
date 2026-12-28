@@ -1,14 +1,33 @@
-import React, { useState, useRef, useEffect } from 'react';
-import type{
+import React, { useState, useRef, useEffect, useMemo } from 'react';
+import { chatbotApi } from '../Apis/Chatbot/chatbotApi'; // Adjust path if your file sits elsewhere
+import type {
   ServiceMode,
   ChatMessage,
   DisputeResolveRequest,
   MilestoneRiskPredict,
   ProposalGeneration,
+  LogsResponseDTO,
+  Milestone,
+  Payment,
+  Projects,
 } from '../Types/Types';
-import { DisputeResolveForm } from './DisputeResolve'; 
-import { MilestoneRiskForm } from './MilestoneRisk'; 
-import { ProposalGenForm } from './GenerateProposal'; 
+import { DisputeResolveForm } from './DisputeResolve';
+import { MilestoneRiskForm } from './MilestoneRisk';
+import { ProposalGenForm } from './GenerateProposal';
+
+export interface ProjectContextData {
+  project: Projects;
+  milestones: Milestone[];
+  payments: Payment[];
+  logs: LogsResponseDTO[];
+  totalPaid: number;
+  totalPending: number;
+}
+
+interface ResolveyChatbotProps {
+  projectContext: ProjectContextData;
+  onClose?: () => void;
+}
 
 const MODE_META: Record<ServiceMode, { label: string; badge: string; desc: string; icon: string }> = {
   DISPUTE_RESOLVE: {
@@ -34,7 +53,79 @@ const MODE_META: Record<ServiceMode, { label: string; badge: string; desc: strin
 const nowTime = () =>
   new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
-export const ResolveyChatbot: React.FC = () => {
+function buildDisputeInitialData(ctx: ProjectContextData): DisputeResolveRequest {
+  const latestDispute = ctx.logs.find((l) => l.interactionType === 'dispute');
+  const deliverables = ctx.milestones.map((m) => m.description).join('; ');
+
+  return {
+    projectDetails: `${ctx.project.title} (${ctx.project.platform}) - ${ctx.project.description}`,
+    agreedAmount:
+      latestDispute?.details.amountDisputed ||
+      `₹${ctx.project.totalValue} (Paid: ₹${ctx.totalPaid}, Pending: ₹${ctx.totalPending})`,
+    clientDispute: latestDispute?.details.reason || '',
+    deliverables,
+  };
+}
+
+function buildRiskInitialData(ctx: ProjectContextData): MilestoneRiskPredict {
+  const unpaidCount = ctx.milestones.filter((m) => m.isPaid === 'No').length;
+  const disputeCount = ctx.logs.filter((l) => l.interactionType === 'dispute').length;
+  const revisionCount = ctx.logs.filter((l) => l.interactionType === 'revision_request').length;
+
+  const factors: string[] = [];
+  if (unpaidCount > 0) factors.push(`${unpaidCount} unpaid milestone(s)`);
+  if (disputeCount > 0) factors.push(`${disputeCount} logged dispute(s)`);
+  if (revisionCount > 0) factors.push(`${revisionCount} revision request(s)`);
+  if (ctx.totalPending > 0) factors.push(`Pending balance: ₹${ctx.totalPending}`);
+
+  const computedScore = Math.min(
+    100,
+    unpaidCount * 15 + disputeCount * 30 + revisionCount * 10
+  );
+  const riskLevel =
+    computedScore >= 70 ? 'HIGH' : computedScore >= 35 ? 'MEDIUM' : 'LOW';
+
+  return {
+    riskScore: computedScore,
+    riskLevel,
+    primaryRiskFactors: factors.length > 0 ? factors : ['No active blockers detected'],
+    recommendation:
+      unpaidCount > 0
+        ? 'Confirm milestone sign-off before starting remaining deliverables.'
+        : 'Maintain current delivery cadence.',
+    escalationAdvice:
+      disputeCount > 0
+        ? 'Escalate to platform mediation with logged deliverables and payment receipts.'
+        : 'No escalation required yet; monitor deadline.',
+  };
+}
+
+function buildProposalInitialData(ctx: ProjectContextData): ProposalGeneration {
+  const contractLog = ctx.logs.find((l) => l.interactionType === 'contract');
+  const timeline: Record<string, string> = {};
+
+  ctx.milestones.forEach((m, idx) => {
+    timeline[`Milestone ${idx + 1} (Due ${m.dueDate})`] = `${m.description} — ₹${m.amount}`;
+  });
+
+  return {
+    proposalTitle: `${ctx.project.title} — ${ctx.project.client}`,
+    executiveSummary: ctx.project.description,
+    scopeOfWork: ctx.milestones.map((m) => m.description),
+    timeline,
+    estimatedCost: `₹${ctx.project.totalValue}`,
+    deliverables:
+      contractLog?.details.deliverables ?? ctx.milestones.map((m) => m.description),
+    termsAndConditions:
+      contractLog?.details.paymentTerms ??
+      `Platform: ${ctx.project.platform}. Deadline: ${ctx.project.deadline}.`,
+  };
+}
+
+export const ResolveyChatbot: React.FC<ResolveyChatbotProps> = ({
+  projectContext,
+  onClose,
+}) => {
   const [mode, setMode] = useState<ServiceMode>('DISPUTE_RESOLVE');
   const [isLoading, setIsLoading] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([
@@ -43,7 +134,7 @@ export const ResolveyChatbot: React.FC = () => {
       sender: 'bot',
       mode: 'DISPUTE_RESOLVE',
       timestamp: nowTime(),
-      text: 'Welcome to Resolvey AI Assistant. Choose a mode above and submit the form below.',
+      text: `Loaded data for "${projectContext.project.title}". Edit any pre-filled field below and send to backend.`,
     },
   ]);
 
@@ -53,7 +144,34 @@ export const ResolveyChatbot: React.FC = () => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isLoading]);
 
-  // Handler 1: Dispute Resolve
+  const disputeInitial = useMemo(
+    () => buildDisputeInitialData(projectContext),
+    [projectContext]
+  );
+  const riskInitial = useMemo(
+    () => buildRiskInitialData(projectContext),
+    [projectContext]
+  );
+  const proposalInitial = useMemo(
+    () => buildProposalInitialData(projectContext),
+    [projectContext]
+  );
+
+  const appendError = (targetMode: ServiceMode, err: unknown) => {
+    const text = err instanceof Error ? err.message : 'Request failed.';
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: crypto.randomUUID(),
+        sender: 'bot',
+        mode: targetMode,
+        timestamp: nowTime(),
+        text: `Error: ${text}`,
+      },
+    ]);
+  };
+
+  // Handler 1: Dispute Resolve -> POST /resolvey/dispute/sendDispute
   const handleDisputeSubmit = async (payload: DisputeResolveRequest) => {
     setIsLoading(true);
     setMessages((prev) => [
@@ -67,8 +185,23 @@ export const ResolveyChatbot: React.FC = () => {
       },
     ]);
 
-    // TODO: Replace with fetch('/api/disputes/resolve', ...)
-    setTimeout(() => {
+    try {
+      const res = await chatbotApi.resolveDispute(payload);
+      let replyText: string;
+
+      if (typeof res === 'string') {
+        replyText = res;
+      } else {
+        const obj = res as DisputeResolveRequest & {
+          resolutionAdvice?: string;
+          message?: string;
+        };
+        replyText =
+          obj.resolutionAdvice ??
+          obj.message ??
+          JSON.stringify(obj, null, 2);
+      }
+
       setMessages((prev) => [
         ...prev,
         {
@@ -76,14 +209,17 @@ export const ResolveyChatbot: React.FC = () => {
           sender: 'bot',
           mode: 'DISPUTE_RESOLVE',
           timestamp: nowTime(),
-          text: `Dispute analysis complete for agreed amount (${payload.agreedAmount}). Recommended action: cross-check delivered items against "${payload.deliverables}" and propose a milestone-based partial release.`,
+          text: replyText,
         },
       ]);
+    } catch (err) {
+      appendError('DISPUTE_RESOLVE', err);
+    } finally {
       setIsLoading(false);
-    }, 600);
+    }
   };
 
-  // Handler 2: Milestone Risk Predict
+  // Handler 2: Milestone Risk Predict -> POST /resolvey/risk/predictRisk
   const handleRiskSubmit = async (payload: MilestoneRiskPredict) => {
     setIsLoading(true);
     setMessages((prev) => [
@@ -97,8 +233,8 @@ export const ResolveyChatbot: React.FC = () => {
       },
     ]);
 
-    // TODO: Replace with fetch('/api/milestones/risk-predict', ...)
-    setTimeout(() => {
+    try {
+      const res = await chatbotApi.predictMilestoneRisk(payload);
       setMessages((prev) => [
         ...prev,
         {
@@ -106,14 +242,17 @@ export const ResolveyChatbot: React.FC = () => {
           sender: 'bot',
           mode: 'MILESTONE_RISK',
           timestamp: nowTime(),
-          riskPayload: payload,
+          riskPayload: res,
         },
       ]);
+    } catch (err) {
+      appendError('MILESTONE_RISK', err);
+    } finally {
       setIsLoading(false);
-    }, 600);
+    }
   };
 
-  // Handler 3: Proposal Generation
+  // Handler 3: Proposal Generation -> POST /resolvey/generateProposal
   const handleProposalSubmit = async (payload: ProposalGeneration) => {
     setIsLoading(true);
     setMessages((prev) => [
@@ -127,8 +266,8 @@ export const ResolveyChatbot: React.FC = () => {
       },
     ]);
 
-    // TODO: Replace with fetch('/api/proposals/generate', ...)
-    setTimeout(() => {
+    try {
+      const res = await chatbotApi.generateProposal(payload);
       setMessages((prev) => [
         ...prev,
         {
@@ -136,11 +275,14 @@ export const ResolveyChatbot: React.FC = () => {
           sender: 'bot',
           mode: 'PROPOSAL_GEN',
           timestamp: nowTime(),
-          proposalPayload: payload,
+          proposalPayload: res,
         },
       ]);
+    } catch (err) {
+      appendError('PROPOSAL_GEN', err);
+    } finally {
       setIsLoading(false);
-    }, 600);
+    }
   };
 
   return (
@@ -154,10 +296,20 @@ export const ResolveyChatbot: React.FC = () => {
             </h5>
             <small className="text-white-50">{MODE_META[mode].desc}</small>
           </div>
-          <span className={`badge ${MODE_META[mode].badge} px-3 py-2`}>
-            <i className={`bi ${MODE_META[mode].icon} me-1`}></i>
-            {MODE_META[mode].label}
-          </span>
+          <div className="d-flex align-items-center gap-2">
+            <span className={`badge ${MODE_META[mode].badge} px-3 py-2`}>
+              <i className={`bi ${MODE_META[mode].icon} me-1`}></i>
+              {MODE_META[mode].label}
+            </span>
+            {onClose && (
+              <button
+                type="button"
+                className="btn-close btn-close-white"
+                aria-label="Close chatbot"
+                onClick={onClose}
+              />
+            )}
+          </div>
         </div>
 
         {/* Mode Selector Tabs */}
@@ -213,7 +365,7 @@ export const ResolveyChatbot: React.FC = () => {
                   </small>
                 </div>
 
-                {msg.text && <p className="mb-0">{msg.text}</p>}
+                {msg.text && <p className="mb-0" style={{ whiteSpace: 'pre-wrap' }}>{msg.text}</p>}
 
                 {msg.disputePayload && (
                   <div className="small mt-2">
@@ -336,13 +488,28 @@ export const ResolveyChatbot: React.FC = () => {
         {/* Render the active child component inside the footer */}
         <div className="card-footer bg-white p-3 border-top">
           {mode === 'DISPUTE_RESOLVE' && (
-            <DisputeResolveForm isLoading={isLoading} onSubmit={handleDisputeSubmit} />
+            <DisputeResolveForm
+              key={`dispute-${projectContext.project.pid}`}
+              isLoading={isLoading}
+              initialData={disputeInitial}
+              onSubmit={handleDisputeSubmit}
+            />
           )}
           {mode === 'MILESTONE_RISK' && (
-            <MilestoneRiskForm isLoading={isLoading} onSubmit={handleRiskSubmit} />
+            <MilestoneRiskForm
+              key={`risk-${projectContext.project.pid}`}
+              isLoading={isLoading}
+              initialData={riskInitial}
+              onSubmit={handleRiskSubmit}
+            />
           )}
           {mode === 'PROPOSAL_GEN' && (
-            <ProposalGenForm isLoading={isLoading} onSubmit={handleProposalSubmit} />
+            <ProposalGenForm
+              key={`proposal-${projectContext.project.pid}`}
+              isLoading={isLoading}
+              initialData={proposalInitial}
+              onSubmit={handleProposalSubmit}
+            />
           )}
         </div>
       </div>
