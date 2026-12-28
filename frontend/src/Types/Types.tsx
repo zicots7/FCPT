@@ -222,28 +222,54 @@ export type ServiceMode = 'DISPUTE_RESOLVE' | 'MILESTONE_RISK' | 'PROPOSAL_GEN';
 
 export interface DisputeResolveRequest {
   projectDetails: string;
-  agreedAmount: string;
+  agreedAmount: number;
   clientDispute: string;
-  deliverables: string;
+  deliverables: string[];
 }
 
-
-export interface MilestoneRiskPredict {
-  riskScore: number;             
-  riskLevel: string;              
-  primaryRiskFactors: string[];   
-  recommendation: string;        
-  escalationAdvice: string;       
+export interface MilestoneRiskRequest {
+  projectId: string;
+  clientPaymentHistory: string;
+  currentMilestoneDeadline: string;
+  completionPercentage: number;
+  daysElapsed: number;
+  totalDays: number;
+  previousMilestoneDelays: number;
 }
 
 export interface ProposalGeneration {
-  proposalTitle: string;               
-  executiveSummary: string;         
-  scopeOfWork: string[];              
-  timeline: Record<string, string>;    
-  estimatedCost: string;              
-  deliverables: string[];        
-  termsAndConditions: string;    
+  projectType: string;
+  clientRequirements: string;
+  techStack: string;
+  freelancerExperience: string;
+}
+export interface MilestoneRiskResponse {
+  riskScore?: number;
+  riskLevel?: string;
+  primaryRiskFactors?: string[];
+  recommendation?: string;
+  escalationAdvice?: string;
+}
+
+export interface ProposalGenerationResponse {
+  proposalTitle?: string;
+  executiveSummary?: string;
+  estimatedCost?: string;
+  scopeOfWork?: string[];
+  timeline?: Record<string, string>;
+  deliverables?: string[];
+  termsAndConditions?: string;
+}
+export interface DisputeResolveResponse {
+  disputeValidity?: number;
+  coreIssue?: string;
+  freelancerLiability?: string;
+  suggestionsResponse?: string;
+  negotiationStrategy?: string;
+  redFlags?: string[];
+  recommendedAction?: string;
+  resolutionAdvice?: string;
+  message?: string;
 }
 
 export interface ChatMessage {
@@ -253,6 +279,9 @@ export interface ChatMessage {
   timestamp: string;
   text?: string;
   disputePayload?: DisputeResolveRequest;
-  riskPayload?: MilestoneRiskPredict;
+  riskPayload?: MilestoneRiskRequest;
   proposalPayload?: ProposalGeneration;
+  disputeResult?: DisputeResolveResponse;
+  riskResult?: MilestoneRiskResponse;
+  proposalResult?: ProposalGenerationResponse | string;
 }

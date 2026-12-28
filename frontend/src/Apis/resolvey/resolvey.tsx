@@ -1,16 +1,25 @@
 import api from '../Interceptor/Axios';
+import type {
+  DisputeResolveRequest,
+  MilestoneRiskRequest,
+  MilestoneRiskResponse,
+  ProposalGeneration,
+  ProposalGenerationResponse,
+} from '../../Types/Types';
 
-import type { DisputeResolveRequest,ProposalGeneration,MilestoneRiskPredict } from '../../Types/Types';
+const LLM_TIMEOUT_MS = 90000;
 
-const LLM_TIMEOUT_MS = 30000;
+export interface DisputeResolveResponse {
+  resolutionAdvice?: string;
+  message?: string;
+}
 
 export const chatbotApi = {
-
   resolveDispute: async (
     payload: DisputeResolveRequest
-  ): Promise<DisputeResolveRequest | string> => {
-    const { data } = await api.post<DisputeResolveRequest | string>(
-      "/resolvey/dispute/sendDispute",
+  ): Promise<DisputeResolveResponse | string> => {
+    const { data } = await api.post<DisputeResolveResponse | string>(
+      '/resolvey/dispute/sendDispute',
       payload,
       { timeout: LLM_TIMEOUT_MS }
     );
@@ -18,10 +27,10 @@ export const chatbotApi = {
   },
 
   predictMilestoneRisk: async (
-    payload: MilestoneRiskPredict
-  ): Promise<MilestoneRiskPredict> => {
-    const { data } = await api.post<MilestoneRiskPredict>(
-      "/resolvey/risk/predictRisk",
+    payload: MilestoneRiskRequest
+  ): Promise<MilestoneRiskResponse> => {
+    const { data } = await api.post<MilestoneRiskResponse>(
+      '/resolvey/risk/predictRisk',
       payload,
       { timeout: LLM_TIMEOUT_MS }
     );
@@ -30,9 +39,9 @@ export const chatbotApi = {
 
   generateProposal: async (
     payload: ProposalGeneration
-  ): Promise<ProposalGeneration> => {
-    const { data } = await api.post<ProposalGeneration>(
-      "/resolvey/generateProposal",
+  ): Promise<ProposalGenerationResponse | string> => {
+    const { data } = await api.post<ProposalGenerationResponse | string>(
+      '/resolvey/generateProposal',
       payload,
       { timeout: LLM_TIMEOUT_MS }
     );

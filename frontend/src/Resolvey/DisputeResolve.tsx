@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import type{ DisputeResolveRequest } from '../Types/Types';
+import type { DisputeResolveRequest } from '../Types/Types';
 
 interface Props {
   isLoading: boolean;
@@ -7,26 +7,48 @@ interface Props {
   initialData?: DisputeResolveRequest | null;
 }
 
-export const DisputeResolveForm: React.FC<Props> = ({ isLoading, onSubmit,initialData }) => {
-  const [form, setForm] = useState<DisputeResolveRequest>({
+interface DisputeFormState {
+  projectDetails: string;
+  agreedAmount: string;
+  clientDispute: string;
+  deliverablesText: string;
+}
+
+export const DisputeResolveForm: React.FC<Props> = ({ isLoading, onSubmit, initialData }) => {
+  const [form, setForm] = useState<DisputeFormState>({
     projectDetails: '',
     agreedAmount: '',
     clientDispute: '',
-    deliverables: '',
+    deliverablesText: '',
   });
-useEffect(() => {
+
+  useEffect(() => {
     if (initialData) {
       setForm({
         projectDetails: initialData.projectDetails ?? '',
-        agreedAmount: initialData.agreedAmount ?? '',
+        agreedAmount:
+          initialData.agreedAmount !== undefined ? String(initialData.agreedAmount) : '',
         clientDispute: initialData.clientDispute ?? '',
-        deliverables: initialData.deliverables ?? '',
+        deliverablesText: Array.isArray(initialData.deliverables)
+          ? initialData.deliverables.join('\n')
+          : String(initialData.deliverables ?? ''),
       });
     }
   }, [initialData]);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSubmit({ ...form });
+    const deliverables = form.deliverablesText
+      .split(/[\n,]/)
+      .map((d) => d.trim())
+      .filter(Boolean);
+
+    onSubmit({
+      projectDetails: form.projectDetails.trim(),
+      agreedAmount: Number(String(form.agreedAmount).replace(/[^\d.]/g, '')) || 0,
+      clientDispute: form.clientDispute.trim(),
+      deliverables,
+    });
   };
 
   return (
@@ -44,11 +66,13 @@ useEffect(() => {
           />
         </div>
         <div className="col-md-4">
-          <label className="form-label small fw-semibold mb-1">Agreed Amount</label>
+          <label className="form-label small fw-semibold mb-1">Agreed Amount (₹)</label>
           <input
-            type="text"
+            type="number"
+            min={0}
+            step="any"
             className="form-control form-control-sm"
-            placeholder="e.g., $1,200"
+            placeholder="e.g., 25000"
             value={form.agreedAmount}
             onChange={(e) => setForm({ ...form, agreedAmount: e.target.value })}
             required
@@ -66,13 +90,13 @@ useEffect(() => {
           />
         </div>
         <div className="col-md-6">
-          <label className="form-label small fw-semibold mb-1">Deliverables</label>
+          <label className="form-label small fw-semibold mb-1">Deliverables (one per line)</label>
           <textarea
             className="form-control form-control-sm"
             rows={2}
             placeholder="List agreed deliverables..."
-            value={form.deliverables}
-            onChange={(e) => setForm({ ...form, deliverables: e.target.value })}
+            value={form.deliverablesText}
+            onChange={(e) => setForm({ ...form, deliverablesText: e.target.value })}
             required
           />
         </div>

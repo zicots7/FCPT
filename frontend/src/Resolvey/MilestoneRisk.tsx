@@ -1,106 +1,125 @@
 import React, { useEffect, useState } from 'react';
-import type{ MilestoneRiskPredict } from '../Types/Types';
+import type { MilestoneRiskRequest } from '../Types/Types';
 
 interface Props {
   isLoading: boolean;
-  onSubmit: (payload: MilestoneRiskPredict) => void;
-  initialData?: MilestoneRiskPredict | null;
+  onSubmit: (payload: MilestoneRiskRequest) => void;
+  initialData?: MilestoneRiskRequest | null;
 }
 
-export const MilestoneRiskForm: React.FC<Props> = ({ isLoading, onSubmit,initialData }) => {
-  const [form, setForm] = useState({
-    riskScore: 0,
-    riskLevel: 'MEDIUM',
-    primaryRiskFactors: '',
-    recommendation: '',
-    escalationAdvice: '',
+export const MilestoneRiskForm: React.FC<Props> = ({ isLoading, onSubmit, initialData }) => {
+  const [form, setForm] = useState<MilestoneRiskRequest>({
+    projectId: '',
+    clientPaymentHistory: '0',
+    currentMilestoneDeadline: '',
+    completionPercentage: 0,
+    daysElapsed: 0,
+    totalDays: 30,
+    previousMilestoneDelays: 0,
   });
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const payload: MilestoneRiskPredict = {
-      riskScore: Number(form.riskScore),
-      riskLevel: form.riskLevel,
-      primaryRiskFactors: form.primaryRiskFactors
-        .split('\n')
-        .map((s) => s.trim())
-        .filter(Boolean),
-      recommendation: form.recommendation,
-      escalationAdvice: form.escalationAdvice,
-    };
-    onSubmit(payload);
-  };
 
   useEffect(() => {
     if (initialData) {
       setForm({
-        riskScore: initialData.riskScore ?? 0,
-        riskLevel: initialData.riskLevel ?? 'MEDIUM',
-        primaryRiskFactors: (initialData.primaryRiskFactors ?? []).join('\n'),
-        recommendation: initialData.recommendation ?? '',
-        escalationAdvice: initialData.escalationAdvice ?? '',
+        projectId: initialData.projectId ?? '',
+        clientPaymentHistory: initialData.clientPaymentHistory ?? '0',
+        currentMilestoneDeadline: initialData.currentMilestoneDeadline ?? '',
+        completionPercentage: Number(initialData.completionPercentage ?? 0),
+        daysElapsed: Number(initialData.daysElapsed ?? 0),
+        totalDays: Number(initialData.totalDays ?? 30),
+        previousMilestoneDelays: Number(initialData.previousMilestoneDelays ?? 0),
       });
     }
   }, [initialData]);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    onSubmit({
+      projectId: form.projectId.trim(),
+      clientPaymentHistory: form.clientPaymentHistory.trim(),
+      currentMilestoneDeadline: form.currentMilestoneDeadline.trim(),
+      completionPercentage: Number(form.completionPercentage) || 0,
+      daysElapsed: Number(form.daysElapsed) || 0,
+      totalDays: Number(form.totalDays) || 30,
+      previousMilestoneDelays: Number(form.previousMilestoneDelays) || 0,
+    });
+  };
+
   return (
     <form onSubmit={handleSubmit}>
       <div className="row g-2">
         <div className="col-md-4">
-          <label className="form-label small fw-semibold mb-1">Risk Score (int)</label>
+          <label className="form-label small fw-semibold mb-1">Project ID</label>
+          <input
+            type="text"
+            className="form-control form-control-sm"
+            value={form.projectId}
+            onChange={(e) => setForm({ ...form, projectId: e.target.value })}
+            required
+          />
+        </div>
+        <div className="col-md-4">
+          <label className="form-label small fw-semibold mb-1">Payment History Count</label>
+          <input
+            type="text"
+            className="form-control form-control-sm"
+            value={form.clientPaymentHistory}
+            onChange={(e) => setForm({ ...form, clientPaymentHistory: e.target.value })}
+            required
+          />
+        </div>
+        <div className="col-md-4">
+          <label className="form-label small fw-semibold mb-1">Deadline</label>
+          <input
+            type="text"
+            className="form-control form-control-sm"
+            placeholder="YYYY-MM-DD"
+            value={form.currentMilestoneDeadline}
+            onChange={(e) => setForm({ ...form, currentMilestoneDeadline: e.target.value })}
+          />
+        </div>
+        <div className="col-md-3">
+          <label className="form-label small fw-semibold mb-1">Completion %</label>
           <input
             type="number"
             min={0}
             max={100}
             className="form-control form-control-sm"
-            value={form.riskScore}
-            onChange={(e) => setForm({ ...form, riskScore: Number(e.target.value) })}
+            value={form.completionPercentage}
+            onChange={(e) => setForm({ ...form, completionPercentage: Number(e.target.value) })}
             required
           />
         </div>
-        <div className="col-md-8">
-          <label className="form-label small fw-semibold mb-1">Risk Level (String)</label>
-          <select
-            className="form-select form-select-sm"
-            value={form.riskLevel}
-            onChange={(e) => setForm({ ...form, riskLevel: e.target.value })}
-          >
-            <option value="LOW">LOW</option>
-            <option value="MEDIUM">MEDIUM</option>
-            <option value="HIGH">HIGH</option>
-          </select>
-        </div>
-        <div className="col-md-4">
-          <label className="form-label small fw-semibold mb-1">
-            Primary Risk Factors (one per line)
-          </label>
-          <textarea
+        <div className="col-md-3">
+          <label className="form-label small fw-semibold mb-1">Days Elapsed</label>
+          <input
+            type="number"
+            min={0}
             className="form-control form-control-sm"
-            rows={2}
-            placeholder={'Delayed API docs\nScope creep'}
-            value={form.primaryRiskFactors}
-            onChange={(e) => setForm({ ...form, primaryRiskFactors: e.target.value })}
+            value={form.daysElapsed}
+            onChange={(e) => setForm({ ...form, daysElapsed: Number(e.target.value) })}
             required
           />
         </div>
-        <div className="col-md-4">
-          <label className="form-label small fw-semibold mb-1">Recommendation</label>
-          <textarea
+        <div className="col-md-3">
+          <label className="form-label small fw-semibold mb-1">Total Days</label>
+          <input
+            type="number"
+            min={1}
             className="form-control form-control-sm"
-            rows={2}
-            placeholder="Mitigation steps..."
-            value={form.recommendation}
-            onChange={(e) => setForm({ ...form, recommendation: e.target.value })}
+            value={form.totalDays}
+            onChange={(e) => setForm({ ...form, totalDays: Number(e.target.value) })}
             required
           />
         </div>
-        <div className="col-md-4">
-          <label className="form-label small fw-semibold mb-1">Escalation Advice</label>
-          <textarea
+        <div className="col-md-3">
+          <label className="form-label small fw-semibold mb-1">Previous Delays</label>
+          <input
+            type="number"
+            min={0}
             className="form-control form-control-sm"
-            rows={2}
-            placeholder="When & how to escalate..."
-            value={form.escalationAdvice}
-            onChange={(e) => setForm({ ...form, escalationAdvice: e.target.value })}
+            value={form.previousMilestoneDelays}
+            onChange={(e) => setForm({ ...form, previousMilestoneDelays: Number(e.target.value) })}
             required
           />
         </div>
